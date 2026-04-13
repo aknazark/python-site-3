@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Бағдарламалау — Оқу Порталы</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8faff;
+  --border: #e2e8f4;
+  --border-light: #f0f4fb;
+  --text: #0f1724;
+  --text-2: #4a5578;
+  --text-3: #8b95b0;
+  --accent: #3b6ef5;
+  --accent-2: #2552d4;
+  --accent-bg: #eef3ff;
+  --accent-border: #c7d7fd;
+  --green: #0f9e6e;
+  --green-bg: #edfaf4;
+  --green-border: #a7f0d4;
+  --red: #e03050;
+  --red-bg: #fff0f3;
+  --red-border: #ffc2cf;
+  --amber: #d08000;
+  --amber-bg: #fff8e6;
+  --amber-border: #fde49a;
+  --purple: #7240e6;
+  --purple-bg: #f3eeff;
+  --purple-border: #d4bbfc;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 4px rgba(15,23,60,.06);
+  --shadow: 0 4px 16px rgba(15,23,60,.08), 0 1px 4px rgba(15,23,60,.04);
+  --shadow-lg: 0 12px 40px rgba(15,23,60,.12), 0 4px 12px rgba(15,23,60,.06);
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --nav-h: 64px;
+}
+
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #161b27;
+  --surface-2: #1c2336;
+  --border: #252d42;
+  --border-light: #1e2640;
+  --text: #e8edf8;
+  --text-2: #8b97b8;
+  --text-3: #4e5a78;
+  --accent: #5b85f8;
+  --accent-2: #7499ff;
+  --accent-bg: #1a2444;
+  --accent-border: #2e4080;
+  --green: #22c87e;
+  --green-bg: #0d2b20;
+  --green-border: #1e5a40;
+  --red: #f0526a;
+  --red-bg: #2b1320;
+  --red-border: #5a2030;
+  --amber: #f0b030;
+  --amber-bg: #2b2010;
+  --amber-border: #5a4010;
+  --purple: #9d6af8;
+  --purple-bg: #1e1640;
+  --purple-border: #3a2870;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,.3);
+  --shadow: 0 4px 16px rgba(0,0,0,.4), 0 1px 4px rgba(0,0,0,.2);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,.5);
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; transition: background .3s, color .3s; }
+#root { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(.94) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.anim-fadeup { animation: fadeUp .45s cubic-bezier(.22,.68,0,1.2) both; }
+.anim-fadeup-2 { animation: fadeUp .45s .08s cubic-bezier(.22,.68,0,1.2) both; }
+.anim-fadeup-3 { animation: fadeUp .45s .16s cubic-bezier(.22,.68,0,1.2) both; }
+.anim-fadeup-4 { animation: fadeUp .45s .24s cubic-bezier(.22,.68,0,1.2) both; }
+.anim-fadeup-5 { animation: fadeUp .45s .32s cubic-bezier(.22,.68,0,1.2) both; }
+
+/* ── NAV ── */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--nav-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  box-shadow: var(--shadow-sm);
+  transition: background .3s, border-color .3s;
+  backdrop-filter: blur(12px);
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 1rem; color: var(--text);
+  text-decoration: none;
+  letter-spacing: -.2px;
+}
+.nav-brand-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #7b5ff5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(59,110,245,.3);
+}
+.nav-center { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 7px 16px; border-radius: 10px; border: none; background: transparent;
+  font-family: var(--font); font-size: .875rem; font-weight: 500;
+  color: var(--text-2); cursor: pointer;
+  transition: background .18s, color .18s, transform .12s;
+  position: relative;
+}
+.nav-tab:hover { background: var(--border-light); color: var(--text); }
+.nav-tab:active { transform: scale(.96); }
+.nav-tab.active {
+  background: var(--accent-bg); color: var(--accent);
+}
+.nav-tab.active::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 18px; height: 2px; border-radius: 2px; background: var(--accent);
+}
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.theme-btn {
+  width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; transition: all .18s; color: var(--text-2);
+}
+.theme-btn:hover { background: var(--border-light); transform: scale(1.05); }
+.hamburger { display: none; flex-direction: column; gap: 4px; cursor: pointer; padding: 7px; border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; }
+.hamburger span { width: 18px; height: 2px; background: var(--text-2); border-radius: 2px; transition: .2s; }
+.mobile-menu {
+  display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px; z-index: 99;
+  box-shadow: var(--shadow);
+}
+.mobile-menu.open { display: flex; flex-direction: column; gap: 4px; animation: slideDown .2s ease; }
+.mobile-tab {
+  padding: 11px 16px; border-radius: 10px; border: none; background: transparent;
+  font-family: var(--font); font-size: .9rem; font-weight: 500;
+  color: var(--text-2); cursor: pointer; text-align: left; transition: background .15s;
+}
+.mobile-tab:hover { background: var(--border-light); }
+.mobile-tab.active { background: var(--accent-bg); color: var(--accent); }
+
+/* ── LAYOUT ── */
+.main { flex: 1; max-width: 1120px; margin: 0 auto; width: 100%; padding: 2.5rem 1.75rem; }
+
+/* ── HERO ── */
+.hero { text-align: center; padding: 3.5rem 0 2.5rem; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--accent-bg); color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: 30px; padding: 5px 16px; font-size: .8rem; font-weight: 600;
+  margin-bottom: 1.25rem; letter-spacing: .3px;
+}
+.hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700;
+  line-height: 1.18; letter-spacing: -.5px; margin-bottom: .9rem;
+}
+.hero h1 .accent-word {
+  background: linear-gradient(135deg, var(--accent), #8a60ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero p { color: var(--text-2); max-width: 480px; margin: 0 auto 2.75rem; font-size: 1.05rem; font-weight: 400; }
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--accent), #6b54f0);
+  color: white; border: none; border-radius: 12px; padding: 12px 28px;
+  font-family: var(--font); font-size: .95rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(59,110,245,.35);
+  transition: transform .18s, box-shadow .18s;
+}
+.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(59,110,245,.45); }
+.hero-cta:active { transform: scale(.97); }
+
+/* ── STATS ── */
+.stats-row {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  margin: 2.75rem 0;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem 2rem;
+  text-align: center; box-shadow: var(--shadow-sm);
+  transition: transform .2s, box-shadow .2s;
+  min-width: 110px;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.stat-card .num {
+  font-size: 2rem; font-weight: 700; letter-spacing: -.5px;
+  background: linear-gradient(135deg, var(--accent), #8a60ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.stat-card .lbl { font-size: .78rem; color: var(--text-3); margin-top: 3px; font-weight: 500; }
+
+/* ── SECTION CARDS ── */
+.section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.1rem; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.75rem;
+  cursor: pointer; transition: transform .22s, box-shadow .22s, border-color .22s;
+  box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+.section-card::before {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(135deg, var(--accent-bg), transparent);
+  transition: opacity .25s; border-radius: var(--radius-lg);
+}
+.section-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--accent-border); }
+.section-card:hover::before { opacity: 1; }
+.section-card:active { transform: scale(.98); }
+.section-card .card-icon-wrap {
+  width: 52px; height: 52px; border-radius: 14px; background: var(--accent-bg);
+  border: 1px solid var(--accent-border); display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 1.1rem; transition: transform .2s;
+}
+.section-card:hover .card-icon-wrap { transform: scale(1.08) rotate(-2deg); }
+.section-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; }
+.section-card p { font-size: .875rem; color: var(--text-2); line-height: 1.65; }
+.section-card .card-arrow {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .8rem; font-weight: 600; color: var(--accent);
+  margin-top: 1rem;
+}
+
+/* ── SECTION HEADER ── */
+.section-header { margin-bottom: 2rem; }
+.section-header h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.3px; }
+.section-header p { color: var(--text-2); font-size: .9rem; margin-top: .3rem; }
+
+/* ── LECTURE LIST ── */
+.lectures-grid { display: flex; flex-direction: column; gap: .85rem; }
+.lecture-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-sm);
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.lecture-item:hover { border-color: var(--accent-border); box-shadow: var(--shadow); transform: translateX(3px); }
+.lecture-header {
+  display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem;
+  cursor: pointer;
+}
+.lecture-num {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), #6b54f0);
+  color: white; font-weight: 700; font-size: .85rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px rgba(59,110,245,.25);
+}
+.lecture-info { flex: 1; }
+.lecture-info h3 { font-size: .95rem; font-weight: 600; margin-bottom: 2px; }
+.lecture-info .sub { font-size: .78rem; color: var(--text-3); }
+.btn-open {
+  padding: 7px 16px; border-radius: 9px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg); color: var(--accent);
+  font-family: var(--font); font-size: .8rem; font-weight: 600;
+  cursor: pointer; transition: all .18s; white-space: nowrap; flex-shrink: 0;
+}
+.btn-open:hover { background: var(--accent); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(59,110,245,.3); }
+.btn-open:active { transform: scale(.96); }
+.lecture-body {
+  padding: 0 1.4rem 1.4rem;
+  border-top: 1px solid var(--border-light);
+  animation: slideDown .25s cubic-bezier(.22,.68,0,1.2);
+}
+.lecture-text { color: var(--text-2); font-size: .875rem; line-height: 1.85; white-space: pre-wrap; padding-top: 1.1rem; }
+.code-block {
+  background: #0d1117; color: #c9d1d9; font-family: var(--mono);
+  font-size: .8rem; border-radius: 12px; padding: 1.1rem 1.3rem;
+  margin: .9rem 0; overflow-x: auto; line-height: 1.7;
+  border: 1px solid #21262d;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.3);
+}
+[data-theme="dark"] .code-block { background: #010409; border-color: #30363d; }
+.code-block-header {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: .75rem; padding-bottom: .6rem;
+  border-bottom: 1px solid #21262d;
+}
+.code-dot { width: 10px; height: 10px; border-radius: 50%; }
+.code-dot-1 { background: #ff5f56; }
+.code-dot-2 { background: #ffbd2e; }
+.code-dot-3 { background: #27c93f; }
+.code-label { font-size: .72rem; color: #484f58; font-family: var(--mono); margin-left: auto; }
+
+/* ══════════════════════════════════════════
+   ТЕСТ ЖҮЙЕСІ — толығымен жаңа, таза код
+   ══════════════════════════════════════════ */
+
+/* Лекция ішіндегі тест блогы */
+.lec-quiz {
+  margin-top: 1.6rem;
+  border-top: 2px solid var(--accent-border);
+  padding-top: 1.4rem;
+  animation: fadeUp .3s ease;
+}
+.lec-quiz-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 1.3rem;
+}
+.lec-quiz-header h4 {
+  font-size: .95rem; font-weight: 700; color: var(--accent); margin: 0;
+}
+.lec-quiz-header .quiz-count {
+  font-size: .75rem; color: var(--text-3); font-weight: 500;
+  background: var(--accent-bg); border: 1px solid var(--accent-border);
+  border-radius: 20px; padding: 2px 10px;
+}
+
+/* Жеке сұрақ карточкасы */
+.lq-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: .8rem;
+  transition: border-color .2s;
+}
+.lq-card.state-correct { border-color: var(--green); background: var(--green-bg); }
+.lq-card.state-wrong   { border-color: var(--red);   background: var(--red-bg); }
+
+.lq-q-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: .85rem;
+}
+.lq-num {
+  flex-shrink: 0;
+  min-width: 26px; height: 26px; border-radius: 7px;
+  background: var(--accent); color: #fff;
+  font-size: .75rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.lq-card.state-correct .lq-num { background: var(--green); }
+.lq-card.state-wrong   .lq-num { background: var(--red); }
+.lq-q-text {
+  font-size: .88rem; font-weight: 600; color: var(--text); line-height: 1.55;
+}
+
+/* Жауап варианттары */
+.lq-options { display: flex; flex-direction: column; gap: .5rem; }
+
+.lq-opt {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s;
+  user-select: none;
+}
+.lq-opt:hover:not(.locked) {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  transform: translateX(3px);
+}
+.lq-opt.selected:not(.locked) {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+/* После проверки */
+.lq-opt.locked { cursor: default; }
+.lq-opt.show-correct {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+}
+.lq-opt.show-wrong {
+  border-color: var(--red-border);
+  background: var(--red-bg);
+}
+
+.lq-opt-radio {
+  flex-shrink: 0;
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color .15s, background .15s;
+}
+.lq-opt.selected:not(.locked) .lq-opt-radio,
+.lq-opt.show-correct .lq-opt-radio {
+  border-color: var(--green);
+  background: var(--green);
+}
+.lq-opt.show-wrong .lq-opt-radio {
+  border-color: var(--red);
+  background: var(--red);
+}
+.lq-opt-radio-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #fff;
+  display: none;
+}
+.lq-opt.selected .lq-opt-radio-dot,
+.lq-opt.show-correct .lq-opt-radio-dot,
+.lq-opt.show-wrong .lq-opt-radio-dot { display: block; }
+
+.lq-opt-text {
+  font-size: .84rem; color: var(--text-2); line-height: 1.4; flex: 1;
+}
+.lq-opt.selected:not(.locked) .lq-opt-text { color: var(--accent); font-weight: 500; }
+.lq-opt.show-correct .lq-opt-text { color: var(--green); font-weight: 600; }
+.lq-opt.show-wrong   .lq-opt-text { color: var(--red);   font-weight: 600; }
+
+.lq-opt-badge {
+  font-size: .85rem; flex-shrink: 0;
+}
+
+/* Кнопки тесту */
+.lq-footer {
+  display: flex; align-items: center; gap: 1rem;
+  margin-top: 1.2rem; flex-wrap: wrap;
+}
+.btn-lq-check {
+  padding: 10px 28px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), #6b54f0);
+  border: none; color: #fff; font-family: var(--font);
+  font-size: .88rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(59,110,245,.3);
+  transition: transform .15s, box-shadow .15s;
+}
+.btn-lq-check:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59,110,245,.4); }
+.btn-lq-check:active { transform: scale(.97); }
+.btn-lq-check:disabled {
+  opacity: .45; cursor: not-allowed; transform: none; box-shadow: none;
+}
+.btn-lq-reset {
+  padding: 10px 20px; border-radius: 11px;
+  background: var(--surface-2); border: 1.5px solid var(--border);
+  color: var(--text-2); font-family: var(--font);
+  font-size: .88rem; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.btn-lq-reset:hover { background: var(--border-light); color: var(--text); }
+
+/* Нәтиже жолағы */
+.lq-result-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 16px; border-radius: 11px;
+  font-size: .875rem; font-weight: 700;
+  animation: fadeUp .3s ease;
+  flex: 1; min-width: 200px;
+}
+.lq-result-bar.grade-5 { background: var(--green-bg); color: var(--green); border: 1.5px solid var(--green-border); }
+.lq-result-bar.grade-4 { background: var(--accent-bg); color: var(--accent); border: 1.5px solid var(--accent-border); }
+.lq-result-bar.grade-3 { background: var(--amber-bg); color: var(--amber); border: 1.5px solid var(--amber-border); }
+.lq-result-bar.grade-2 { background: var(--red-bg);   color: var(--red);   border: 1.5px solid var(--red-border); }
+.lq-result-score {
+  font-size: 1.1rem; font-weight: 800;
+}
+.lq-result-label { font-size: .8rem; font-weight: 500; opacity: .85; }
+
+/* ── LAB / PRACTICE CARDS ── */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.1rem; }
+.work-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; box-shadow: var(--shadow-sm);
+  transition: transform .22s, box-shadow .22s, border-color .22s;
+  display: flex; flex-direction: column;
+}
+.work-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+.work-card-head { padding: 1.25rem 1.4rem; display: flex; align-items: flex-start; gap: .9rem; }
+.work-card-icon {
+  flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.work-card-icon.lab-icon { background: var(--purple-bg); border: 1px solid var(--purple-border); }
+.work-card-icon.prac-icon { background: var(--green-bg); border: 1px solid var(--green-border); }
+.work-badge {
+  flex-shrink: 0; padding: 4px 10px; border-radius: 8px; font-size: .7rem; font-weight: 700; letter-spacing: .4px;
+}
+.badge-lab { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+.badge-prac { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.work-card-title { font-size: .9rem; font-weight: 700; margin-bottom: 3px; }
+.work-card-sub { font-size: .77rem; color: var(--text-3); }
+.work-card-body { padding: 0 1.4rem 1rem; border-top: 1px solid var(--border-light); flex: 1; }
+.work-card-body p { font-size: .83rem; color: var(--text-2); margin-top: .85rem; margin-bottom: .6rem; line-height: 1.6; }
+.task-list { list-style: none; }
+.task-list li {
+  font-size: .82rem; color: var(--text-2); padding: 4px 0; display: flex; gap: 8px; align-items: flex-start;
+}
+.task-list li::before {
+  content: '›'; color: var(--accent); font-weight: 700; font-size: 1rem; line-height: 1.3; flex-shrink: 0;
+}
+.work-card-footer {
+  padding: 1rem 1.4rem; border-top: 1px solid var(--border-light);
+  background: var(--surface-2); display: flex; justify-content: flex-end;
+}
+.work-card-full { padding: 0 0 .5rem; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .nav-center { display: none; }
+  .hamburger { display: flex; }
+  .nav { padding: 0 1.25rem; }
+  .main { padding: 1.5rem 1rem; }
+  .hero { padding: 2.5rem 0 1.5rem; }
+  .stats-row { gap: .6rem; }
+  .stat-card { padding: 1rem 1.4rem; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .quiz-options { flex-direction: column; }
+  .hero-cta { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useCallback, useEffect } = React;
+
+// ─── DATA ──────────────────────────────────────────────
+const LECTURES = [
+  {
+    id: 1, num: "01",
+    title: "Python бағдарламалау тіліне кіріспе",
+    topics: "Python тарихы · IDE · синтаксис",
+    content: `Python бағдарламалау тілі – қазіргі заманның ең танымал және қарқынды дамып келе жатқан тілдерінің бірі. Ол өзінің қарапайымдылығымен, оқуға жеңілдігімен және кең мүмкіндіктерімен ерекшеленеді. Python тілін 1991 жылы голландиялық программист Гвидо ван Россум жасап шығарды.
+
+Python тілі жоғары деңгейлі, интерпретацияланатын тілдер қатарына жатады. Программист жазған код алдымен интерпретатор арқылы байт-кодқа түрлендіріліп, виртуалды машинада орындалады. Мұндай тәсіл Python тілін аса икемді етеді.
+
+Python тілінің ерекшеліктері:
+• Синтаксисінің қарапайым әрі табиғи болуы
+• Динамикалық типтелетін тіл
+• Кең кітапханалар жиынтығы
+
+Python тілі қолданылатын салалар:
+• Web-бағдарламалау: Django, Flask фреймворктары
+• Жасанды интеллект: TensorFlow, Keras, Scikit-learn
+• Деректер ғылымы: Pandas, NumPy, Matplotlib
+• Автоматтандыру, ойын жасау (Pygame), IoT
+
+Бағдарламалау орталары (IDE):
+• IDLE – бастапқы деңгейдегі студенттер үшін
+• Visual Studio Code – кең мүмкіндікті редактор
+• PyCharm – кәсіби Python IDE
+• Jupyter Notebook – ғылыми ортада кеңінен танымал`,
+    code: `print("Hello, Python!")
+# Нәтиже: Hello, Python!
+
+# Комментарий # символы арқылы жазылады`,
+    quiz: [
+      { q: "Python тілін қай жылы және кім жасады?", options: ["1985, Деннис Ричи", "1991, Гвидо ван Россум", "2000, Линус Торвальдс", "1975, Билл Гейтс"], correct: 1 },
+      { q: "Python тілі қандай тіл категориясына жатады?", options: ["Компиляцияланатын, төменгі деңгейлі", "Интерпретацияланатын, жоғары деңгейлі", "Машиналық, аппараттық", "Ассемблерлік, орта деңгейлі"], correct: 1 },
+      { q: "Ғылыми деректер талдауы үшін Python-да қандай кітапхана қолданылады?", options: ["Django", "Flask", "Pandas", "Pygame"], correct: 2 },
+      { q: "Кәсіби Python разработчиктері үшін ең қолайлы IDE қайсысы?", options: ["IDLE", "Блокнот", "PyCharm", "Paint"], correct: 2 },
+      { q: "Python кодындағы комментарийлер қандай символмен басталады?", options: ["//", "/*", "#", "--"], correct: 2 },
+      { q: "Python бағдарлама жазған кезде код алдымен неге айналдырылады?", options: ["Машиналық кодқа тікелей", "Байт-кодқа, содан виртуалды машинада орындалады", "HTML кодқа", "C++ кодқа"], correct: 1 }
+    ]
+  },
+  {
+    id: 2, num: "02",
+    title: "Енгізу және шығару. Мәліметтер типтері",
+    topics: "print() · input() · типтер",
+    content: `Деректерді шығару үшін print() функциясы, ал енгізу үшін input() функциясы қолданылады.
+
+Мәліметтер типтері:
+• int()  — Бүтін сандар: –27885; –156; 25; 152
+• float() — Нақты сандар: 25.56; 5.0; –365.5633
+• str()  — Жолдық: "Madina", "t", "1asd"
+• bool() — Логикалық: True, False
+
+Айнымалы аты (A-Z, a-z, 0-9, _) латын таңбаларынан құралады, бірақ ол A-Z, a-z диапазонындағы әріптен немесе _ таңбасымен басталуы керек.
+
+Маңызды ескерту: input() функциясы арқылы алынған мәліметтер әрқашан str типінде болады. Сандық операциялар үшін int() немесе float() функциясымен түрлендіру қажет.`,
+    code: `print(5 + 10)          # 15
+print(37 / 3)          # 12.333...
+print(37 // 3)         # 12 (бүтін бөліктен)
+print(37 % 3)          # 1 (қалдық)
+print(2 ** 4)          # 16 (дәрежесі)
+
+name = input('Атыңыз: ')
+age = int(input('Жасыңыз: '))
+print(f"Сәлем, {name}! Сіз {age} жастасыз.")`,
+    quiz: [
+      { q: "input() функциясы қандай типте мән қайтарады?", options: ["int", "float", "str", "bool"], correct: 2 },
+      { q: "print(37 // 3) нәтижесі қандай?", options: ["12.33", "12", "1", "3"], correct: 1 },
+      { q: "print(2 ** 4) нәтижесі қандай болады?", options: ["8", "6", "16", "24"], correct: 2 },
+      { q: "Пайдаланушы енгізген санды бүтінге айналдыру үшін қай функция керек?", options: ["str()", "float()", "int()", "bool()"], correct: 2 },
+      { q: "print(37 % 3) нәтижесі қандай?", options: ["12", "3", "0", "1"], correct: 3 },
+      { q: "bool типінің қандай мәндері болады?", options: ["0 және 1", "True және False", "Yes және No", "On және Off"], correct: 1 }
+    ]
+  },
+  {
+    id: 3, num: "03",
+    title: "Шартты операторлар және логикалық өрнектер",
+    topics: "if · elif · else · and · or · not",
+    content: `Python бағдарламалау тілінде кез келген алгоритм белгілі бір шартқа байланысты әртүрлі әрекеттерді орындауы мүмкін.
+
+Салыстыру операторлары:
+• > (үлкен), < (кіші)
+• >= (үлкен немесе тең), <= (кіші немесе тең)
+• == (тең), != (тең емес)
+
+Логикалық операторлар:
+• and — екі шарт та орындалғанда True береді
+• or  — кем дегенде бірі орындалғанда True болады
+• not — шарттың мәнін кері айналдырады
+
+Шегініс (indentation) — Python синтаксисінің маңызды бөлігі. Шарт орындалған кезде орындалуы тиіс командалар міндетті түрде бір деңгейге шегініп жазылады.
+
+if  → шарт True болғанда орындалады
+elif → алдыңғы шарт False болса тексеріледі
+else → барлық шарт False болғанда орындалады`,
+    code: `num = int(input("Сан енгізіңіз: "))
+
+if num > 0:
+    print("Оң сан")
+elif num < 0:
+    print("Теріс сан")
+else:
+    print("Нөл")
+
+# Логикалық операторлар
+age = 20
+if age >= 18 and age <= 65:
+    print("Жұмыс жасай алады")`,
+    quiz: [
+      { q: "Python-да шарт блоктарын бөлу үшін не қолданылады?", options: ["Фигуралық жақша {}", "Нүктелі үтір ;", "Шегініс (indentation)", "Тік жақша []"], correct: 2 },
+      { q: "'and' операторы қашан True береді?", options: ["Кем дегенде бір шарт орындалса", "Екі шарт та орындалса", "Екі шарт та жалған болса", "Шарт жоқ болса"], correct: 1 },
+      { q: "'not' операторы не істейді?", options: ["Екі мәнді салыстырады", "Шарттың мәнін кері айналдырады", "Мәндерді қосады", "Цикл тоқтатады"], correct: 1 },
+      { q: "elif блогы қашан орындалады?", options: ["Барлық шарт True болса", "Алдыңғы шарт False, ал осы шарт True болса", "Ешбір шарт болмаса", "if жоқ болса"], correct: 1 },
+      { q: "else блогы қашан орындалады?", options: ["Тек бір шарт болса", "Барлық алдыңғы шарттар False болса", "Кез келген шарт True болса", "elif болмаса"], correct: 1 },
+      { q: "num = 5; num >= 3 and num <= 10 нәтижесі?", options: ["False", "None", "True", "Error"], correct: 2 }
+    ]
+  },
+  {
+    id: 4, num: "04",
+    title: "Циклдік операторлар",
+    topics: "for · while · break · continue · range()",
+    content: `Цикл — бұл бір немесе бірнеше командалардың белгілі бір шарт орындалғанша қайталануы.
+
+Python тілінде екі негізгі цикл түрі бар:
+
+while циклы — шартқа негізделген қайталану
+• Алдымен шартты тексеріп, шарт True болғанда орындалады
+• Шексіз цикл болдырмау үшін айнымалыны өзгерту маңызды
+
+for циклы — белгілі диапазондағы қайталану
+• range() функциясымен бірге қолданылады
+• Тізімдер мен жолдарды өңдеуге ыңғайлы
+
+break — циклді бірден тоқтатады
+continue — ағымдағы итерациядан өтіп, келесіге көшеді
+
+range(start, stop, step):
+• range(5)      → 0, 1, 2, 3, 4
+• range(1, 6)   → 1, 2, 3, 4, 5
+• range(0, 10, 2) → 0, 2, 4, 6, 8`,
+    code: `# for циклы
+for i in range(1, 6):
+    print(i)   # 1 2 3 4 5
+
+# while циклы
+count = 0
+while count < 5:
+    print(count)
+    count += 1
+
+# break және continue
+for i in range(10):
+    if i == 5:
+        break
+    if i % 2 == 0:
+        continue
+    print(i)  # 1 3`,
+    quiz: [
+      { q: "range(5) қандай сандар тізбегін береді?", options: ["1, 2, 3, 4, 5", "0, 1, 2, 3, 4", "0, 1, 2, 3, 4, 5", "1, 2, 3, 4"], correct: 1 },
+      { q: "break операторы не істейді?", options: ["Ағымдағы итерациядан өтеді", "Циклді бірден тоқтатады", "Цикл тоқтатпай, тек бір қадам өтеді", "Жаңа цикл бастайды"], correct: 1 },
+      { q: "while циклы қашан орындалады?", options: ["Тек бір рет", "Шарт True болған уақытта", "Шарт False болғанда", "Белгілі рет санымен"], correct: 1 },
+      { q: "continue операторы не істейді?", options: ["Циклді тоқтатады", "Ағымдағы итерациядан өтіп, келесіге көшеді", "Шарт тексереді", "Цикл ішінен шығады"], correct: 1 },
+      { q: "range(0, 10, 2) қандай сандар береді?", options: ["0, 1, 2, 3...", "0, 2, 4, 6, 8", "2, 4, 6, 8, 10", "1, 3, 5, 7, 9"], correct: 1 },
+      { q: "Python-да негізгі цикл түрлері қанша?", options: ["1 (тек for)", "3 (for, while, do-while)", "2 (for және while)", "4"], correct: 2 }
+    ]
+  },
+  {
+    id: 5, num: "05",
+    title: "Python тіліндегі тізімдер (List)",
+    topics: "list · индекстер · slicing · методтар",
+    content: `Тізім (list) — Python тіліндегі реттелген (ordered) және өзгеретін (mutable) элементтер жиыны. Тізімнің басты ерекшелігі — оның ішінде әртүрлі типтегі деректер қатар сақтала береді.
+
+Тізім элементтерінің индексі 0-ден басталады:
+• numbers[0]  → бірінші элемент
+• numbers[-1] → соңғы элемент
+
+Slicing (кесінді) синтаксисі:
+list[start : end : step]
+
+Негізгі методтар:
+• append()  — соңына қосады
+• insert()  — белгілі орынға орналастырады
+• remove()  — элементті жояды
+• pop()     — соңғы элементті жойып қайтарады
+• sort()    — сұрыптайды
+• reverse() — кері айналдырады
+• len()     — ұзындығын қайтарады
+• index()   — элементтің орнын қайтарады`,
+    code: `fruits = ["алма", "өрік", "банан"]
+print(fruits[0])     # алма
+print(fruits[-1])    # банан
+
+nums = [1, 2, 3, 4, 5, 6]
+print(nums[0:3])     # [1, 2, 3]
+print(nums[::2])     # [1, 3, 5]
+
+fruits.append("манго")
+fruits.insert(1, "шабдалы")
+fruits.remove("өрік")
+fruits.sort()
+print(fruits)`,
+    quiz: [
+      { q: "Python тізімінің (list) бірінші элементінің индексі қандай?", options: ["1", "-1", "0", "None"], correct: 2 },
+      { q: "fruits[-1] нені қайтарады?", options: ["Бірінші элемент", "Соңғы элемент", "Ортаңғы элемент", "Ешнәрсе"], correct: 1 },
+      { q: "append() методы не істейді?", options: ["Элементті жояды", "Тізімді сұрыптайды", "Соңына жаңа элемент қосады", "Элемент санын қайтарады"], correct: 2 },
+      { q: "nums = [1,2,3,4,5]; nums[0:3] нені қайтарады?", options: ["[1, 2, 3, 4]", "[2, 3, 4]", "[1, 2, 3]", "[0, 1, 2]"], correct: 2 },
+      { q: "Тізімнің ұзындығын қандай функция қайтарады?", options: ["size()", "count()", "length()", "len()"], correct: 3 },
+      { q: "sort() методы тізімді қалай өзгертеді?", options: ["Кері тәртіпке қояды", "Алфавиттік/сандық тәртіпте сұрыптайды", "Кездейсоқ реттейді", "Жояды"], correct: 1 }
+    ]
+  },
+  {
+    id: 6, num: "06",
+    title: "SET жиындар",
+    topics: "set · frozenset · жиын операциялары",
+    content: `Python тіліндегі жиындар (Set) — реттелмейтін және қайталанбайтын элементтерден тұратын деректер құрылымы. Жиындар хэштеу механизміне негізделгендіктен, элемент іздеу, қосу, тексеру операциялары өте жылдам орындалады.
+
+Жиындардың ерекшеліктері:
+• Элементтер қайталанбайды
+• Реттелмейді (индекс жоқ)
+• Өзгермелі (mutable) — элемент қосуға, жоюға болады
+
+Негізгі методтар:
+• add()     — бір элемент қосады
+• update()  — бірнеше элемент қосады
+• remove()  — элементті өшіреді (жоқ болса қате)
+• discard() — элементті өшіреді (жоқ болса қате жоқ)
+• pop()     — кездейсоқ элементті жояды
+
+Математикалық операциялар:
+• A | B   — бірігу (union)
+• A & B   — қиылысу (intersection)
+• A - B   — айырым (difference)
+• A ^ B   — симметриялық айырым
+
+frozenset — өзгермейтін жиын, сөздік кілті бола алады.`,
+    code: `fruits = {"алма", "банан", "банан", "өрік"}
+print(fruits)   # {'алма', 'банан', 'өрік'}
+
+A = {1, 2, 3, 4}
+B = {3, 4, 5, 6}
+print(A | B)    # {1, 2, 3, 4, 5, 6}
+print(A & B)    # {3, 4}
+print(A - B)    # {1, 2}
+print(A ^ B)    # {1, 2, 5, 6}
+
+# Тізімдегі қайталануды жою
+nums = [1, 2, 2, 3, 3, 4]
+unique = list(set(nums))
+print(unique)   # [1, 2, 3, 4]`,
+    quiz: [
+      { q: "Set жиынындағы элементтер қандай ерекшелікке ие?", options: ["Реттелген және қайталанады", "Реттелмеген және қайталанбайды", "Индекстелген және өзгермейді", "Реттелген және өзгермейді"], correct: 1 },
+      { q: "A | B операциясы не береді?", options: ["Қиылысу (ортақ элементтер)", "Бірігу (барлық элементтер)", "Айырым (тек A-да)", "Симметриялық айырым"], correct: 1 },
+      { q: "A & B операциясы не береді?", options: ["Бірігу", "Айырым", "Қиылысу (ортақ)", "Симметриялық айырым"], correct: 2 },
+      { q: "discard() мен remove() айырмашылығы?", options: ["Бірдей, айырмашылық жоқ", "discard() жоқ элементте қате шығармайды, remove() шығарады", "remove() жоқ элементте қате шығармайды", "discard() тек сандарға арналған"], correct: 1 },
+      { q: "frozenset неден ерекшеленеді?", options: ["Тезірек жұмыс істейді", "Өзгермейтін жиын, сөздік кілті бола алады", "Тек бүтін сандарды сақтайды", "Реттелген жиын"], correct: 1 },
+      { q: "{1,2,2,3,3,4} жиынының элементтер саны қанша?", options: ["6", "5", "4", "3"], correct: 2 }
+    ]
+  },
+  {
+    id: 7, num: "07",
+    title: "Массивтер",
+    topics: "1D массив · 2D массив · NumPy · matrix",
+    content: `Массив (Array) — бір типті бірнеше элементті бір атаумен сақтайтын деректер құрылымы.
+
+Python-да массивтің орнына көбіне List (тізім) қолданылады:
+• Бір типті элементтерден тұрады
+• Индекспен қол жеткізіледі
+• Ретті құрылым
+
+Екі өлшемді массив (2D array):
+• Массивтің ішінде тағы массив болады
+• Матрица ретінде қарастырылады
+• matrix[жол][баған] синтаксисімен қолданылады
+
+NumPy кітапханасымен жұмыс:
+• import numpy as np
+• np.array() — массив жасайды
+• np.zeros(), np.ones() — нөлдер/біреулер массиві
+• np.shape — өлшемдерін қайтарады
+• Математикалық операцияларды жеңілдетеді
+
+Массивтің негізгі операциялары:
+• append() — элемент қосу
+• remove() — элемент жою
+• sort()   — сұрыптау
+• len()    — ұзындық`,
+    code: `# Бірөлшемді массив
+a = [10, 20, 30, 40, 50]
+for i in range(len(a)):
+    print(a[i])
+
+# Қосынды
+total = sum(a)
+print(total)
+
+# Екіөлшемді массив (матрица)
+matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+for row in matrix:
+    for elem in row:
+        print(elem, end=" ")
+    print()`,
+    quiz: [
+      { q: "Массив дегеніміз не?", options: ["Реттелмеген деректер жиыны", "Бір типті элементтерді бір атаумен сақтайтын құрылым", "Кілт-мән жұптары", "Өзгермейтін тізім"], correct: 1 },
+      { q: "2D массивтің элементіне қалай қол жеткізіледі?", options: ["matrix[n]", "matrix[жол][баған]", "matrix(жол, баған)", "matrix{жол, баған}"], correct: 1 },
+      { q: "NumPy кітапханасын импорттау жолы?", options: ["import numpy", "from numpy import *", "import numpy as np", "use numpy"], correct: 2 },
+      { q: "np.zeros(3) не қайтарады?", options: ["[1, 1, 1]", "[None, None, None]", "[0, 0, 0]", "0"], correct: 2 },
+      { q: "Python-да массивтің ұзындығын қайту функциясы?", options: ["size()", "length()", "count()", "len()"], correct: 3 },
+      { q: "sum([10, 20, 30]) нәтижесі?", options: ["10", "30", "60", "3"], correct: 2 }
+    ]
+  },
+  {
+    id: 8, num: "08",
+    title: "Кортеждер (Tuple)",
+    topics: "tuple · immutable · unpacking · індекстер",
+    content: `Кортеж (Tuple) — элементтері үтір арқылы бөлінетін және дөңгелек жақша ішінде жазылатын ретті деректер құрылымы.
+
+Tuple-дің басты ерекшелігі — өзгермейтіндігі (immutable). Яғни бір рет құрылған кортеждің элементтерін өзгертуге, қосуға немесе жоюға болмайды.
+
+List vs Tuple салыстыруы:
+• List: тік жақша [], өзгертілетін (mutable)
+• Tuple: дөңгелек жақша (), өзгермейтін (immutable)
+• Tuple жылдамдығы жоғарырақ
+
+Unpacking механизмі:
+• Кортеж элементтерін жеке айнымалыларға бөлу
+• x, y = (3, 5) → x=3, y=5
+
+Негізгі методтар:
+• count() — элементтің неше рет кездесетінін санайды
+• index() — элементтің алғашқы индексін қайтарады
+
+Қолдану жағдайлары:
+• Тұрақты деректерді сақтауда
+• Функция бірнеше мән қайтарғанда
+• Dictionary кілті ретінде (list бола алмайды)`,
+    code: `# Кортеж жасау
+t = (1, 2, 3, 4, 5)
+t2 = 10, 20, 30      # жақшасыз да болады
+single = (5,)         # бір элементті кортеж
+
+# Индекстеу
+print(t[0])   # 1
+print(t[-1])  # 5
+print(t[1:3]) # (2, 3)
+
+# Unpacking
+x, y, z = (10, 20, 30)
+print(x, y, z)
+
+# Функциядан бірнеше мән
+def min_max(lst):
+    return min(lst), max(lst)
+
+mn, mx = min_max([3, 1, 5, 2])
+print(mn, mx)  # 1 5`,
+    quiz: [
+      { q: "Tuple (кортеж) мен List (тізім) негізгі айырмашылығы?", options: ["Tuple тезірек жасалады", "Tuple өзгермейтін (immutable), List өзгертілетін (mutable)", "List жылдамырақ жұмыс істейді", "Tuple тек сандарды сақтайды"], correct: 1 },
+      { q: "Бір элементті кортеж қалай жазылады?", options: ["(5)", "(5,)", "[5]", "{5}"], correct: 1 },
+      { q: "x, y = (3, 5) нәтижесінде x мәні?", options: ["5", "3", "(3, 5)", "None"], correct: 1 },
+      { q: "Tuple Dictionary кілті бола ала ма?", options: ["Жоқ, ешқашан", "Иә, өзгермейтіндіктен", "Тек сандық tuple ғана", "Тек бос tuple"], correct: 1 },
+      { q: "count() методы не істейді?", options: ["Элементті жояды", "Элементтің неше рет кездесетінін санайды", "Tuple ұзындығын қайтарады", "Элемент қосады"], correct: 1 },
+      { q: "t = (1, 2, 3); t[1:3] нәтижесі?", options: ["(1, 2)", "(2, 3)", "(1, 2, 3)", "(3,)"], correct: 1 }
+    ]
+  },
+  {
+    id: 9, num: "09",
+    title: "Python сөздігі (Dict)",
+    topics: "dict · key-value · методтар · хэш-кесте",
+    content: `Python сөздігі — кілт–мән (key–value) принципімен жұмыс істейтін ассоциативті контейнер. Python-дағы ең қуатты деректер құрылымдарының бірі.
+
+Негізгі идея:
+• Кілт (key) — бірегей, қайталанбайды
+• Мән (value) — кілтке байланысқан кез келген объект
+• Хэш-кесте — тиімді іздеу механизмі
+
+Сөздік құру тәсілдері:
+• {} — фигуралық жақшалар
+• dict() — конструктор
+• dict(pairs) — тізімдерден
+
+Элементтерге қатынау:
+• d["key"]           — тікелей (кілт жоқ болса KeyError)
+• d.get("key", def)  — қауіпсіз тәсіл
+
+Негізгі методтар:
+• keys()   — барлық кілттер
+• values() — барлық мәндер
+• items()  — кілт-мән жұптары
+• update() — жаппай жаңарту
+• pop()    — элементті өшіріп мәнін қайтарады
+• del      — толық жою`,
+    code: `student = {"name": "Dana", "age": 19, "grade": "A"}
+
+# Қатынау
+print(student["name"])              # Dana
+print(student.get("phone", "жоқ")) # жоқ
+
+# Қосу / Өзгерту
+student["city"] = "Алматы"
+student["age"] = 20
+
+# Жою
+student.pop("grade")
+
+# Итерация
+for key, value in student.items():
+    print(f"{key}: {value}")`,
+    quiz: [
+      { q: "Python сөздігінде кілт (key) қандай болу керек?", options: ["Тек жол (str) типінде", "Кез келген типте болады", "Бірегей, қайталанбайтын", "Тек сандық типте"], correct: 2 },
+      { q: "d.get('phone', 'жоқ') не қайтарады, егер 'phone' кілті болмаса?", options: ["KeyError", "None", "'жоқ'", "False"], correct: 2 },
+      { q: "student.pop('grade') не істейді?", options: ["grade мәнін қайтарады және жояды", "Тек мәнін қайтарады", "Тек жояды, мән қайтармайды", "Жаңа кілт қосады"], correct: 0 },
+      { q: "keys() методы не қайтарады?", options: ["Барлық мәндер", "Барлық кілттер", "Кілт-мән жұптары", "Элементтер саны"], correct: 1 },
+      { q: "items() методы не қайтарады?", options: ["Тек кілттер", "Тек мәндер", "Кілт-мән жұптарының тізімі", "Элементтер саны"], correct: 2 },
+      { q: "d['city'] = 'Алматы' не істейді?", options: ["Қате шығарады", "Кілт жоқ болса қосады, бар болса мәнін жаңартады", "Тек жаңа кілт қосады", "Тек бар кілтті жаңартады"], correct: 1 }
+    ]
+  },
+  {
+    id: 10, num: "10",
+    title: "Функциялар мен процедуралар",
+    topics: "def · параметрлер · return · lambda",
+    content: `Функция – белгілі бір әрекетті орындауға арналған, қайта-қайта қолдануға болатын код блогы.
+
+Функцияның артықшылықтары:
+• Кодты қысқартады
+• Қайталануды азайтады
+• Оқуға жеңіл етеді
+• Қателерді азайтады
+
+Function vs Procedure (Процедура):
+• Функция: return арқылы мән қайтарады
+• Процедура: return жоқ, тек әрекет орындайды
+
+Параметрлер түрлері:
+• Позициялық: f(a, b)
+• Кілтсөзді: f(a=10, b=20)
+• Әдепкі мәнді: def f(x, y=5)
+• *args — сан белгісіз аргументтер
+• **kwargs — кілтсөзді аргументтер
+
+lambda — бір жолдық анонимді функция:
+lambda параметрлер: өрнек
+
+Рекурсия — функцияның өзін өзі шақыруы. Базалық жағдай (base case) міндетті болуы тиіс.`,
+    code: `# Функция анықтау
+def сәлемдесу(аты):
+    print("Сәлем,", аты)
+
+сәлемдесу("Айдана")
+
+# return бар функция
+def қосу(a, b):
+    return a + b
+
+print(қосу(5, 3))   # 8
+
+# lambda функция
+square = lambda x: x ** 2
+print(square(4))    # 16
+
+# Рекурсия — факториал
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5)) # 120`,
+    quiz: [
+      { q: "Python-да функция қандай кілтсөзбен анықталады?", options: ["function", "func", "def", "fn"], correct: 2 },
+      { q: "Функция мен процедураның айырмашылығы?", options: ["Функция return арқылы мән қайтарады, процедура қайтармайды", "Процедура жылдамырақ жұмыс істейді", "Функция тек бір рет шақырылады", "Айырмашылық жоқ"], correct: 0 },
+      { q: "lambda not: not * 2 дегеніміз не?", options: ["Тұрақты функция", "Анонимді бір жолдық функция", "Рекурсивті функция", "Кітапхана функциясы"], correct: 1 },
+      { q: "*args параметрі не білдіреді?", options: ["Міндетті бір аргумент", "Сан белгісіз позициялық аргументтер", "Кілтсөзді аргументтер", "Тек бос аргумент"], correct: 1 },
+      { q: "Рекурсияда базалық жағдай (base case) не үшін керек?", options: ["Функцияны тездету үшін", "Шексіз шақырудың алдын алу үшін", "Жад үнемдеу үшін", "Параметр беру үшін"], correct: 1 },
+      { q: "def f(x, y=5): анықтамасында y=5 нені білдіреді?", options: ["y тек 5 бола алады", "y-тің әдепкі мәні 5", "y міндетті параметр", "y типі int"], correct: 1 }
+    ]
+  }
+];
+
+const LABS = [
+  { id: 1, title: "Python орнату және алғашқы бағдарлама", goal: "Python ортасын орнату және алғашқы бағдарлама жазу", tasks: ["Python орнатыңыз", "IDLE немесе VS Code ашыңыз", '"Hello, World!" бағдарламасын жазыңыз', "Өз атыңызды шығаратын бағдарлама жазыңыз", "print() арқылы арифметикалық амал орындаңыз"], code: 'print("Hello, World!")\nprint("Менің атым: Айдана")' },
+  { id: 2, title: "Мәліметтер типтері", goal: "Негізгі типтермен жұмыс", tasks: ["Айнымалылар құрып, олардың типін анықтау", "Айнымалыларды бір типтен екінші типке түрлендіріңіз", "str және int типтерін біріктіріп шығарыңыз", "Пайдаланушы енгізген мәннің типін анықтаңыз"], code: 'a = 10\nb = 3.14\nc = "Python"\nd = True\nprint(type(a))   # <class \'int\'>\nprint(type(b))   # <class \'float\'>' },
+  { id: 3, title: "Енгізу және шығару", goal: "input() және print() қолдану", tasks: ["Екі сан енгізіп, олардың көбейтіндісін табыңыз", "Аты мен қалаңызды енгізіп, хабарлама шығарыңыз", "Жыл енгізіп, адамның жасын есептеңіз"], code: 'name = input("Атыңыз: ")\nage = int(input("Жасыңыз: "))\nprint(f"Сәлем, {name}! Сіз {age} жастасыз.")' },
+  { id: 4, title: "Шартты операторлар", goal: "if-elif-else конструкцияларын меңгеру", tasks: ["Санның жұп немесе тақ екенін анықтаңыз", "Үш санның ең үлкенін табыңыз", "Студенттің баллы бойынша баға шығарыңыз"], code: 'num = int(input("Сан енгізіңіз: "))\nif num % 2 == 0:\n    print("Жұп сан")\nelse:\n    print("Тақ сан")' },
+  { id: 5, title: "Циклдер", goal: "for және while циклдерін меңгеру", tasks: ["1-ден 100-ге дейінгі жұп сандарды шығарыңыз", "Көбейту кестесін толық шығарыңыз", "Берілген санның цифрлары санын табыңыз"], code: 'n = int(input("N санын енгізіңіз: "))\ntotal = 0\nfor i in range(1, n+1):\n    total += i\nprint("Қосынды:", total)' },
+  { id: 6, title: "Жолдармен жұмыс", goal: "Жол методтарын қолдану", tasks: ["Жолдағы дауысты әріптер санын табыңыз", "Жолды кері шығарыңыз", "Палиндром екенін тексеріңіз"], code: 'text = input("Мәтін енгізіңіз: ")\nprint(text.upper())\nprint(text.lower())\nprint(len(text))\nprint(text[::-1])  # кері' },
+  { id: 7, title: "Тізімдер", goal: "List методтарымен жұмыс", tasks: ["Тізімдегі жұп сандарды бөліп шығарыңыз", "Тізімді сұрыптаңыз", "Екінші ең үлкен элементті табыңыз"], code: 'numbers = [1, 5, 3, 8, 2]\nprint("Ең үлкені:", max(numbers))\nnumbers.append(10)\nnumbers.sort()\nprint(numbers)' },
+  { id: 8, title: "Кортеж және жиын", goal: "Tuple және Set құрылымдарын меңгеру", tasks: ["Кортежді тізімге айналдырыңыз", "Жиыннан элемент өшіріңіз", "Екі жиынның айырмасын табыңыз"], code: 't = (1, 2, 3)\ns = {1, 2, 2, 3}\nprint("Кортеж:", t)\nprint("Жиын:", s)\nprint("Тізімге:", list(t))' },
+  { id: 9, title: "Сөздіктер", goal: "Dict методтарымен жұмыс", tasks: ["Сөздіктегі барлық кілттерді шығарыңыз", "Барлық мәндердің қосындысын табыңыз", "Сөздіктен элемент өшіріңіз"], code: 'student = {"name": "Ali", "age": 20}\nprint(student["name"])\nstudent["grade"] = "A"\nprint(student)\n\nfor k, v in student.items():\n    print(f"{k} → {v}")' }
+];
+
+const PRACTICES = [
+  { id: 1, title: "Айнымалылар және мәліметтер типтері", goal: "Айнымалыларды анықтау және типтерін түсіну", tasks: ["Пайдаланушыдан аты, жасы, бойын енгізіп, типтерін анықтаңыз", "Бүтін санды нақты санға түрлендіріңіз", "Берілген мәннің типін анықтайтын бағдарлама жазыңыз"], code: 'name = input("Атыңыз: ")\nage = int(input("Жасыңыз: "))\nheight = float(input("Бойыңыз: "))\nprint(type(name), type(age), type(height))' },
+  { id: 2, title: "Енгізу және шығару", goal: "input() және print() қолдану", tasks: ["Екі сан енгізіп, қосындысын табыңыз", "Аты-жөніңізді енгізіп, экранға шығарыңыз", "Радиус бойынша шеңбер ауданын табыңыз"], code: 'r = float(input("Радиус: "))\narea = 3.14 * r ** 2\nprint("Аудан:", area)' },
+  { id: 3, title: "Арифметикалық амалдар", goal: "Барлық арифметикалық операторларды қолдану", tasks: ["Екі санның барлық арифметикалық амалдарын орындаңыз", "Үш санның орташа мәнін табыңыз", "Тік төртбұрыштың ауданын есептеңіз"], code: 'a = 5\nb = 3\nprint(a + b, a - b, a * b, a / b)\nprint(a // b)  # бүтін бөліктен\nprint(a % b)   # қалдық' },
+  { id: 4, title: "Шартты операторлар", goal: "if-else конструкциясын меңгеру", tasks: ["Санның жұп/тақ екенін анықтаңыз", "Сан оң/теріс екенін тексеріңіз", "Екі санның үлкенін табыңыз"], code: 'num = int(input())\nif num % 2 == 0:\n    print("Жұп")\nelse:\n    print("Тақ")' },
+  { id: 5, title: "Көп шартты операторлар", goal: "elif конструкцияларын меңгеру", tasks: ["Баға жүйесін құрыңыз (A, B, C...)", "Ай бойынша мезгілді анықтаңыз", "Калькулятор жасаңыз"], code: 'score = int(input())\nif score >= 90:\n    print("A")\nelif score >= 75:\n    print("B")\nelif score >= 60:\n    print("C")\nelse:\n    print("F")' },
+  { id: 6, title: "Циклдер (for)", goal: "for циклын меңгеру", tasks: ["1-ден N-ге дейінгі қосынды", "Көбейту кестесі", "Факториал есептеу"], code: 'n = int(input())\ns = 0\nfor i in range(1, n+1):\n    s += i\nprint(s)' },
+  { id: 7, title: "Циклдер (while)", goal: "while циклын меңгеру", tasks: ["Санның цифрлары қосындысы", "Кері сан шығару", "Құпия сан ойыны"], code: 'n = int(input())\ntotal = 0\nwhile n > 0:\n    total += n % 10\n    n //= 10\nprint(total)' },
+  { id: 8, title: "Тізімдер", goal: "List методтарын меңгеру", tasks: ["Тізім құрып, элементтерін шығару", "Ең үлкен санды табу", "Тізімді сұрыптау"], code: 'nums = [3, 1, 5, 2]\nnums.sort()\nprint(nums)\nprint("Макс:", max(nums))' },
+  { id: 9, title: "Кортеждер", goal: "Tuple мүмкіндіктерін меңгеру", tasks: ["Кортеж құру", "Ұзындығын табу", "Элементті тексеру"], code: 't = (1, 2, 3)\nprint(len(t))\nprint(2 in t)     # True\nprint(t.count(2)) # 1' },
+  { id: 10, title: "Жиындар (Set)", goal: "Set операцияларын меңгеру", tasks: ["Қайталанатын элементтерді жою", "Қиылысу операциясы", "Бірігу операциясы"], code: 'a = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)  # {2, 3}\nprint(a | b)  # {1, 2, 3, 4}' },
+  { id: 11, title: "Сөздіктер", goal: "Dict операцияларын меңгеру", tasks: ["Сөздік жасаңыз", "Элемент қосып, өзгертіңіз", "Кілттер мен мәндерді шығарыңыз"], code: 'd = {"name": "Dana", "age": 19}\nd["city"] = "Нұр-Сұлтан"\nprint(list(d.keys()))\nprint(list(d.values()))' }
+];
+
+// ─── CODE BLOCK ─────────────────────────────────────────
+function CodeBlock({ code }) {
+  return (
+    <div className="code-block">
+      <div className="code-block-header">
+        <span className="code-dot code-dot-1"/>
+        <span className="code-dot code-dot-2"/>
+        <span className="code-dot code-dot-3"/>
+        <span className="code-label">python</span>
+      </div>
+      {code}
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════
+// ТЕС КОМПОНЕНТІ — толығымен жаңа, таза жазылған
+// Ескі: Иә/Жоқ modal + бұзылған inline radio → жойылды
+// Жаңа: inline, 4 вариант, radio, "Тексеру" батырмасы
+// ════════════════════════════════════════════════════════
+function LecQuiz({ questions, lecId }) {
+  // answers: { [qi]: selectedOptionIndex }
+  const [answers, setAnswers]   = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  // Лекция жабылып қайта ашылғанда тазалану үшін key арқылы mount болады,
+  // бірақ мұнда lecId-ке тәуелді reset қосамыз
+  useEffect(() => {
+    setAnswers({});
+    setSubmitted(false);
+  }, [lecId]);
+
+  const selectOption = (qi, oi) => {
+    if (submitted) return;
+    setAnswers(prev => ({ ...prev, [qi]: oi }));
+  };
+
+  const handleCheck = () => {
+    const unanswered = questions.findIndex((_, i) => answers[i] === undefined);
+    if (unanswered !== -1) {
+      alert(`${unanswered + 1}-сұраққа жауап берілмеген!`);
+      return;
+    }
+    setSubmitted(true);
+  };
+
+  const handleReset = () => {
+    setAnswers({});
+    setSubmitted(false);
+  };
+
+  // Нәтиже есептеу
+  const score = submitted
+    ? questions.reduce((acc, q, i) => acc + (answers[i] === q.correct ? 1 : 0), 0)
+    : null;
+
+  const getGradeClass = (s, total) => {
+    const pct = s / total;
+    if (pct === 1)    return 'grade-5';
+    if (pct >= 0.75)  return 'grade-4';
+    if (pct >= 0.5)   return 'grade-3';
+    return 'grade-2';
+  };
+  const getGradeText = (s, total) => {
+    const pct = s / total;
+    if (pct === 1)   return '🎉 Керемет! Барлығы дұрыс!';
+    if (pct >= 0.75) return '👍 Жақсы нәтиже!';
+    if (pct >= 0.5)  return '📖 Жартысын білесіз';
+    return '📚 Материалды қайталаңыз';
+  };
+
+  return (
+    <div className="lec-quiz">
+      <div className="lec-quiz-header">
+        <h4>🧪 Білімді тексеру тесті</h4>
+        <span className="quiz-count">{questions.length} сұрақ</span>
+      </div>
+
+      {questions.map((q, qi) => {
+        const chosen = answers[qi];
+        const isCorrect = submitted && chosen === q.correct;
+        const isWrong   = submitted && chosen !== undefined && chosen !== q.correct;
+
+        return (
+          <div
+            key={qi}
+            className={`lq-card ${submitted ? (isCorrect ? 'state-correct' : 'state-wrong') : ''}`}
+          >
+            {/* Сұрақ мәтіні */}
+            <div className="lq-q-row">
+              <div className="lq-num">{qi + 1}</div>
+              <div className="lq-q-text">{q.q}</div>
+            </div>
+
+            {/* 4 жауап варианты */}
+            <div className="lq-options">
+              {q.options.map((opt, oi) => {
+                const isSelected = chosen === oi;
+                let extraClass = '';
+                if (submitted) {
+                  if (oi === q.correct)                        extraClass = 'show-correct locked';
+                  else if (isSelected && oi !== q.correct)    extraClass = 'show-wrong locked';
+                  else                                          extraClass = 'locked';
+                } else {
+                  if (isSelected) extraClass = 'selected';
+                }
+
+                return (
+                  <div
+                    key={oi}
+                    className={`lq-opt ${extraClass}`}
+                    onClick={() => selectOption(qi, oi)}
+                  >
+                    <div className="lq-opt-radio">
+                      <div className="lq-opt-radio-dot" />
+                    </div>
+                    <span className="lq-opt-text">{opt}</span>
+                    {submitted && oi === q.correct && (
+                      <span className="lq-opt-badge">✅</span>
+                    )}
+                    {submitted && isSelected && oi !== q.correct && (
+                      <span className="lq-opt-badge">❌</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Батырмалар + нәтиже */}
+      <div className="lq-footer">
+        {!submitted ? (
+          <button
+            className="btn-lq-check"
+            onClick={handleCheck}
+            disabled={Object.keys(answers).length === 0}
+          >
+            Тексеру →
+          </button>
+        ) : (
+          <>
+            <div className={`lq-result-bar ${getGradeClass(score, questions.length)}`}>
+              <span className="lq-result-score">{score}/{questions.length}</span>
+              <span className="lq-result-label">
+                {getGradeText(score, questions.length)}
+                &nbsp;· Сіздің нәтижеңіз: {score} из {questions.length}
+              </span>
+            </div>
+            <button className="btn-lq-reset" onClick={handleReset}>
+              🔄 Қайтадан
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+function WorkCard({ item, type }) {
+  const [open, setOpen] = useState(false);
+  const isLab = type === 'lab';
+  return (
+    <div className={`work-card ${open ? 'work-expanded' : ''}`}>
+      <div className="work-card-head">
+        <div className={`work-card-icon ${isLab ? 'lab-icon' : 'prac-icon'}`}>
+          {isLab ? '🔬' : '✏️'}
+        </div>
+        <div style={{flex:1}}>
+          <div className="work-card-title">{isLab ? `Зертханалық жұмыс №${item.id}` : `Практикалық тапсырма №${item.id}`}</div>
+          <div className="work-card-sub">{item.title}</div>
+        </div>
+        <span className={`work-badge ${isLab ? 'badge-lab' : 'badge-prac'}`}>{isLab ? 'ЗЖ' : 'ПТ'}</span>
+      </div>
+      <div className="work-card-body">
+        <p>🎯 <b>Мақсаты:</b> {item.goal}</p>
+        {open && <>
+          <ul className="task-list">{item.tasks.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          <div className="work-card-full">
+            <p>💻 <b>Үлгі код:</b></p>
+            <CodeBlock code={item.code} />
+          </div>
+        </>}
+      </div>
+      <div className="work-card-footer">
+        <button className="btn-open" onClick={() => setOpen(o => !o)}>{open ? '↑ Жабу' : '↓ Ашу'}</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── WORK CARD ──────────────────────────────────────────
+function LectureItem({ lec }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="lecture-item">
+      <div className="lecture-header" onClick={() => setOpen(o => !o)}>
+        <div className="lecture-num">{lec.num}</div>
+        <div className="lecture-info">
+          <h3>{lec.title}</h3>
+          <div className="sub">{lec.topics}</div>
+        </div>
+        <button className="btn-open" onClick={e => { e.stopPropagation(); setOpen(o => !o); }}>
+          {open ? '↑ Жабу' : '↓ Ашу'}
+        </button>
+      </div>
+      {open && (
+        <div className="lecture-body">
+          <div className="lecture-text">{lec.content}</div>
+          {lec.code && <CodeBlock code={lec.code} />}
+          {lec.quiz && lec.quiz.length > 0 && (
+            <LecQuiz key={lec.id} questions={lec.quiz} lecId={lec.id} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── APP ────────────────────────────────────────────────
+function App() {
+  const [tab, setTab] = useState('home');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }, [dark]);
+
+  const goTab = (t) => { setTab(t); setMobileOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  const tabs = [
+    { id: 'home',     label: '🏠 Басты бет' },
+    { id: 'lectures', label: '📚 Дәрістер' },
+    { id: 'labs',     label: '🔬 Зертханалық' },
+    { id: 'practice', label: '✏️ Практика' },
+  ];
+
+  return (
+    <>
+      <nav className="nav">
+        <div className="nav-brand">
+          <div className="nav-brand-icon">🐍</div>
+          Python Оқу Порталы
+        </div>
+        <div className="nav-center">
+          {tabs.map(t => (
+            <button key={t.id} className={`nav-tab ${tab === t.id ? 'active' : ''}`} onClick={() => goTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="nav-right">
+          <button className="theme-btn" onClick={() => setDark(d => !d)} title="Тақырыпты ауыстыру">
+            {dark ? '☀️' : '🌙'}
+          </button>
+          <button className="hamburger" onClick={() => setMobileOpen(o => !o)}>
+            <span/><span/><span/>
+          </button>
+        </div>
+      </nav>
+
+      <div className={`mobile-menu ${mobileOpen ? 'open' : ''}`}>
+        {tabs.map(t => (
+          <button key={t.id} className={`mobile-tab ${tab === t.id ? 'active' : ''}`} onClick={() => goTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <main className="main">
+        {tab === 'home' && <div>
+          <div className="hero anim-fadeup">
+            <div className="hero-eyebrow"><span className="dot"/># Python курсы</div>
+            <h1>Python <span className="accent-word">Бағдарламалау</span><br/>Оқу Порталы</h1>
+            <p>Дәрістер, зертханалық жұмыстар, практикалық тапсырмалар және тестілеу — барлығы бір жерде</p>
+            <button className="hero-cta" onClick={() => goTab('lectures')}>Оқуды бастау →</button>
+          </div>
+
+          <div className="stats-row anim-fadeup-2">
+            <div className="stat-card"><div className="num">10</div><div className="lbl">Дәріс</div></div>
+            <div className="stat-card"><div className="num">10</div><div className="lbl">Тест</div></div>
+            <div className="stat-card"><div className="num">9</div><div className="lbl">Зертханалық жұмыс</div></div>
+            <div className="stat-card"><div className="num">11</div><div className="lbl">Практикалық тапсырма</div></div>
+          </div>
+
+          <div className="section-grid anim-fadeup-3">
+            <div className="section-card" onClick={() => goTab('lectures')}>
+              <div className="card-icon-wrap">📚</div>
+              <h3>Дәрістер</h3>
+              <p>Python тілінің негіздерінен бастап деректер құрылымдарына дейін 10 дәріс. Әр дәрістің соңында тест.</p>
+              <div className="card-arrow">Кіру →</div>
+            </div>
+            <div className="section-card" onClick={() => goTab('labs')}>
+              <div className="card-icon-wrap">🔬</div>
+              <h3>Зертханалық жұмыстар</h3>
+              <p>9 зертханалық жұмыс — теориялық білімді практикада бекіту үшін нақты кодпен тапсырмалар.</p>
+              <div className="card-arrow">Кіру →</div>
+            </div>
+            <div className="section-card" onClick={() => goTab('practice')}>
+              <div className="card-icon-wrap">✏️</div>
+              <h3>Практикалық тапсырмалар</h3>
+              <p>11 практикалық тапсырма — жеке дербес орындауға арналған есептер мен үлгі кодтар.</p>
+              <div className="card-arrow">Кіру →</div>
+            </div>
+          </div>
+        </div>}
+
+        {tab === 'lectures' && <div className="anim-fadeup">
+          <div className="section-header">
+            <h2>📚 Дәрістер</h2>
+            <p>10 дәріс · Әр дәрісте 6 сұрақтан тест бар</p>
+          </div>
+          <div className="lectures-grid">
+            {LECTURES.map(lec => (
+              <LectureItem key={lec.id} lec={lec} />
+            ))}
+          </div>
+        </div>}
+
+        {tab === 'labs' && <div className="anim-fadeup">
+          <div className="section-header">
+            <h2>🔬 Зертханалық жұмыстар</h2>
+            <p>9 зертханалық жұмыс · мақсат, тапсырмалар, үлгі код</p>
+          </div>
+          <div className="cards-grid">
+            {LABS.map(item => <WorkCard key={item.id} item={item} type="lab" />)}
+          </div>
+        </div>}
+
+        {tab === 'practice' && <div className="anim-fadeup">
+          <div className="section-header">
+            <h2>✏️ Практикалық тапсырмалар</h2>
+            <p>11 практикалық тапсырма · өз бетіңізше орындаңыз</p>
+          </div>
+          <div className="cards-grid">
+            {PRACTICES.map(item => <WorkCard key={item.id} item={item} type="prac" />)}
+          </div>
+        </div>}
+      </main>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
